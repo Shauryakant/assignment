@@ -1,12 +1,20 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import healthCheckRouter from "./routes/healthroutes.js";
+import authRouter from "./routes/auth.routes.js";
+import projectRouter from "./routes/project.routes.js";
+import docsRouter from "./routes/docs.routes.js";
+import {
+  errorHandler,
+  notFoundHandler,
+} from "./middlewares/error.middleware.js";
+
 const app = express();
 
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(express.static("public"));
-
 app.use(cookieParser());
 
 app.use(
@@ -17,17 +25,20 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
-import healthCheckRouter from "./routes/healthroutes.js";
+
 app.use("/api/v1/healthcheck", healthCheckRouter);
-import authRouter from "./routes/auth.routes.js";
 app.use("/api/v1/auth", authRouter);
-import projectRouter from "./routes/project.routes.js";
 app.use("/api/v1/projects", projectRouter);
-import taskRouter from "./routes/task.routes.js";
-app.use("/api/v1/tasks", taskRouter);
-import noteRouter from "./routes/note.routes.js";
-app.use("/api/v1/notes", noteRouter);
+app.use("/", docsRouter);
+
 app.get("/", (req, res) => {
-  res.send("hey i am app");
+  res.json({
+    success: true,
+    message: "Project Assignment API is running",
+  });
 });
+
+app.use(notFoundHandler);
+app.use(errorHandler);
+
 export default app;

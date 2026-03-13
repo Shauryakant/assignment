@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import crypto, { randomBytes } from "crypto";
+import { AvailableUserRoles, UserRolesEnum } from "../utils/constants.js";
 const userSchema = new Schema(
   {
     avatar: {
@@ -30,6 +30,12 @@ const userSchema = new Schema(
       lowercase: true,
       index: true,
     },
+    role: {
+      type: String,
+      enum: AvailableUserRoles,
+      default: UserRolesEnum.USER,
+      index: true,
+    },
     fullname: {
       type: String,
       trim: true,
@@ -38,35 +44,17 @@ const userSchema = new Schema(
       type: String,
       required: [true, "Password is required"],
     },
-    isEmailVerified: {
-      type: Boolean,
-      default: false,
-    },
     refreshToken: {
       type: String,
-    },
-    forgotPasswordToken: {
-      type: String,
-    },
-    forgotPasswordExpiry: {
-      type: Date,
-    },
-    emailVerificationToken: {
-      type: String,
-    },
-    emailVerificationExpiry: {
-      type: Date,
     },
   },
   {
     timestamps: true,
   },
 );
-/// hoooks (pre)
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 userSchema.methods.generateAccessToken = function () {
   return jwt.sign(
@@ -74,6 +62,7 @@ userSchema.methods.generateAccessToken = function () {
       _id: this._id,
       username: this.username,
       email: this.email,
+      role: this.role,
     },
     process.env.ACCESS_TOKEN_SECRET_KEY,
     { expiresIn: "20m" },
@@ -85,21 +74,14 @@ userSchema.methods.generateRefreshToken = function () {
       _id: this._id,
       username: this.username,
       email: this.email,
+      role: this.role,
     },
     process.env.REFRESH_TOKEN_SECRET_KEY,
     { expiresIn: "1h" },
   );
 };
-userSchema.methods.generateTemporaryToken = function () {
-  const unHashedToken = crypto.randomBytes(20).toString("hex");
-  const hashedToken = crypto
-    .createHash("sha256")
-    .update(unHashedToken)
-    .digest("hex");
-  const tokenExpiry = Date.now() + 20 * 60 * 1000;
-  return { unHashedToken, hashedToken, tokenExpiry };
-};
 userSchema.methods.isPasswordCorrect = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
+userSchema.index({ email: 1, username: 1 });
 export const User = mongoose.model("User", userSchema);

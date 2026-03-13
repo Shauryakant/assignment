@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assignment Demo UI</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <p class="eyebrow">Backend Developer Internship Assignment</p>
+        <h1>Auth + Project CRUD Demo</h1>
+        <p class="hero-copy">
+          Register, log in, inspect your JWT-protected session, and manage the
+          assignment entity from one screen.
+        </p>
+        <div class="hero-actions">
+          <a href="/api-docs" target="_blank" rel="noreferrer">Open Swagger</a>
+          <a href="/api-docs.json" target="_blank" rel="noreferrer"
+            >Open OpenAPI JSON</a
+          >
+        </div>
+      </header>
+
+      <main class="grid">
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Register</h2>
+            <p>Create an account. Admin access is based on `ADMIN_EMAILS`.</p>
+          </div>
+          <form id="register-form" class="stack">
+            <input name="fullname" type="text" placeholder="Full name" />
+            <input name="username" type="text" placeholder="Username" required />
+            <input name="email" type="email" placeholder="Email" required />
+            <input
+              name="password"
+              type="password"
+              placeholder="Password"
+              required
+            />
+            <button type="submit">Register</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Login</h2>
+            <p>Stores the access token in local storage for protected requests.</p>
+          </div>
+          <form id="login-form" class="stack">
+            <input name="email" type="email" placeholder="Email" required />
+            <input
+              name="password"
+              type="password"
+              placeholder="Password"
+              required
+            />
+            <button type="submit">Login</button>
+          </form>
+          <div class="inline-actions">
+            <button id="current-user-btn" type="button" class="secondary">
+              Get Current User
+            </button>
+            <button id="logout-btn" type="button" class="secondary">
+              Logout
+            </button>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="panel-heading">
+            <h2>Session</h2>
+            <p>Use this area to inspect success and error responses.</p>
+          </div>
+          <div class="session-grid">
+            <div>
+              <h3>Current User</h3>
+              <pre id="current-user-output">No session loaded yet.</pre>
+            </div>
+            <div>
+              <h3>API Response</h3>
+              <pre id="response-output">Waiting for action...</pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="panel-heading">
+            <h2>Projects</h2>
+            <p>
+              `admin` can create, update, and delete. `user` can read project
+              data.
+            </p>
+          </div>
+
+          <form id="project-form" class="stack">
+            <input type="hidden" name="projectId" />
+            <input name="name" type="text" placeholder="Project name" required />
+            <textarea
+              name="description"
+              rows="4"
+              placeholder="Project description"
+              required
+            ></textarea>
+            <div class="inline-actions">
+              <button type="submit">Save Project</button>
+              <button id="reset-project-btn" type="button" class="secondary">
+                Reset Form
+              </button>
+              <button id="load-projects-btn" type="button" class="secondary">
+                Refresh List
+              </button>
+            </div>
+          </form>
+
+          <div id="project-list" class="project-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
