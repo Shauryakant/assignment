@@ -78,7 +78,7 @@ The frontend uses backend-issued HTTP-only cookies instead of storing JWTs in br
 
 - Swagger UI: `GET /api-docs`
 - OpenAPI JSON: `GET /api-docs.json`
-- Postman collection: [docs/project-assignment.postman_collection.json](/c:/Users/HP/Desktop/STUDY/project-assignment/docs/project-assignment.postman_collection.json)
+- Postman collection: [docs/project-assignment.postman_collection.json](docs/project-assignment.postman_collection.json)
 
 ## Setup Instructions
 
